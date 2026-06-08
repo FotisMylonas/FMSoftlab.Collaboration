@@ -61,9 +61,12 @@ namespace FMSoftlab.Collaboration.Mail.MailKit
                 res = new NetworkCredential(ConnectionSettings.UserName, ConnectionSettings.Password);
                 return res;
             }
-            _log?.LogInformation($"GetCredentials, username:{ConnectionSettings.UserName}, domain:{ConnectionSettings.Domain}");
-            res = new NetworkCredential(ConnectionSettings.UserName, ConnectionSettings.Password, ConnectionSettings.Domain);
-            return res;
+            else
+            {
+                _log?.LogInformation($"GetCredentials, username:{ConnectionSettings.UserName}, domain:{ConnectionSettings.Domain}");
+                res = new NetworkCredential(ConnectionSettings.UserName, ConnectionSettings.Password, ConnectionSettings.Domain);
+                return res;
+            }
         }
     }
     public class FmSoftlabImapClient : BaseEmailClient

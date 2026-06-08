@@ -12,9 +12,9 @@
 		<PackageReference Include="Azure.Identity" Version="1.21.0" />
 		<PackageReference Include="FMSoftlab.Logging" Version="1.0.4" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.8" />
-		<PackageReference Include="Microsoft.Identity.Client" Version="4.84.1" />
-		<PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.84.1" />
-		<PackageReference Include="System.ClientModel" Version="1.13.0" />
+		<PackageReference Include="Microsoft.Identity.Client" Version="4.84.2" />
+		<PackageReference Include="Microsoft.Identity.Client.Extensions.Msal" Version="4.84.2" />
+		<PackageReference Include="System.ClientModel" Version="1.14.0" />
 		<PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.8" />
 	</ItemGroup>
 
