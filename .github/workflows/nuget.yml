@@ -90,8 +90,15 @@ jobs:
           user: ${{ vars.NUGET_USER }}
 
       - name: Push NuGet packages to NuGet.org
-        run: >
-          dotnet nuget push "./nupkgs/*.nupkg"
-          --source ${{ env.NUGET_SOURCE }}
-          --api-key "${{ steps.login.outputs.NUGET_API_KEY }}"
-          --skip-duplicate
+        shell: pwsh
+        run: |
+          $packages = Get-ChildItem -Path "./nupkgs" -Filter "*.nupkg" -Recurse
+          if (-not $packages) {
+            Write-Error "No .nupkg files found in ./nupkgs"
+            exit 1
+          }
+          foreach ($package in $packages) {
+            Write-Host "Pushing $($package.Name)..."
+            dotnet nuget push $package.FullName --source ${{ env.NUGET_SOURCE }} --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --skip-duplicate
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
