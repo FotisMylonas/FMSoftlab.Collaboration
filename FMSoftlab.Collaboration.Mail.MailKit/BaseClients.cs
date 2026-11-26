@@ -190,7 +190,15 @@ namespace FMSoftlab.Collaboration.Mail.MailKit
                     }
                     string mailkitmessageId = message.MessageId;
                     _log?.LogDebug($"will send mailkit MessageId:{mailkitmessageId}");
-                    string serverResponse = await client.SendAsync(message);
+                    var sendResult = await client.SendAsync(message);
+                    if (sendResult == null)
+                    {
+                        _log?.LogWarning($"mailkit send result is null, MessageId:{mailkitmessageId}");
+                        return SendMailResult.Failed("mailkit send result is null");
+                    }
+                    string serverResponse= sendResult.ResponseText;
+                    string rejectedRecipients = string.Join(", ", sendResult.RejectedRecipients?.Select(r => r.ToString()));
+                    string acceptedRecipients = string.Join(", ", sendResult.AcceptedRecipients?.Select(r => r.ToString()));
                     _log?.LogDebug($"mailkit just sent an email, MessageId:{mailkitmessageId}, server responded:{serverResponse}, will disconnect...");
                     client.Disconnect(true);
                     if (serverResponse.Contains("2.6.0"))
@@ -213,7 +221,7 @@ namespace FMSoftlab.Collaboration.Mail.MailKit
             }
         }
 
-        public async Task<uint> GetMaxSizeRestrictionAsync()
+        /*public async Task<uint> GetMaxSizeRestrictionAsync()
         {
             uint res = 0;
             var client = await GetSmtpClientAsync();
@@ -223,9 +231,21 @@ namespace FMSoftlab.Collaboration.Mail.MailKit
                 _log?.LogInformation($"The SMTP server has a size restriction on messages: {res}");
             }
             return res;
+        }*/
+
+        public async Task<long> GetMaxSizeRestrictionAsync()
+        {
+            long res = 0;
+            var client = await GetSmtpClientAsync();
+            if (client.Capabilities.Contains(SmtpCapability.Size))
+            {
+                res = client.MaxSize;
+                _log?.LogInformation($"The SMTP server has a size restriction on messages: {res}");
+            }
+            return res;
         }
 
-        public bool ReportCapabilities(SmtpClient client)
+        /*public bool ReportCapabilities(SmtpClient client)
         {
             bool res = false;
             _log?.LogDebug("ReportCapabilities in");
@@ -253,6 +273,41 @@ namespace FMSoftlab.Collaboration.Mail.MailKit
 
             if (client.Capabilities.HasFlag(SmtpCapabilities.UTF8))
                 _log?.LogInformation("The SMTP server supports UTF-8 in message headers.");
+            _log?.LogDebug("ReportCapabilities out");
+            return res;
+        }*/
+
+        public bool ReportCapabilities(SmtpClient client)
+        {
+            bool res = false;
+            _log?.LogDebug("ReportCapabilities in");
+
+            if (client.Capabilities.Contains(SmtpCapability.Authentication))
+            {
+                res = true;
+                var mechanisms = string.Join(", ", client.AuthenticationMechanisms);
+                _log?.LogInformation($"The SMTP server supports the following SASL mechanisms: {mechanisms}");
+            }
+            else
+            {
+                _log?.LogWarning("The SMTP server does not support authentication");
+            }
+
+            if (client.Capabilities.Contains(SmtpCapability.Size))
+                _log?.LogInformation($"The SMTP server has a size restriction on messages: {client.MaxSize}");
+
+            if (client.Capabilities.Contains(SmtpCapability.Dsn))
+                _log?.LogInformation("The SMTP server supports delivery-status notifications.");
+
+            if (client.Capabilities.Contains(SmtpCapability.EightBitMime))
+                _log?.LogInformation("The SMTP server supports Content-Transfer-Encoding: 8bit");
+
+            if (client.Capabilities.Contains(SmtpCapability.BinaryMime))
+                _log?.LogInformation("The SMTP server supports Content-Transfer-Encoding: binary");
+
+            if (client.Capabilities.Contains(SmtpCapability.UTF8))
+                _log?.LogInformation("The SMTP server supports UTF-8 in message headers.");
+
             _log?.LogDebug("ReportCapabilities out");
             return res;
         }

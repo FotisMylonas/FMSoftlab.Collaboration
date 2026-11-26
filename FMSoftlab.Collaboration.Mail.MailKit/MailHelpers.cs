@@ -268,12 +268,18 @@ namespace FMSoftlab.Collaboration.Mail.MailKit
 
             Push(part);
         }
+
+        /*
         protected override void VisitTnefPart(TnefPart entity)
         {
             // extract any attachments in the MS-TNEF part
             attachments.AddRange(entity.ExtractAttachments());
-        }
+        }*/
 
+        protected override void VisitTnefPart(TnefPart entity)
+        {
+            base.VisitTnefPart(entity);
+        }
         protected override void VisitMessagePart(MessagePart entity)
         {
             // treat message/rfc822 parts as attachments
