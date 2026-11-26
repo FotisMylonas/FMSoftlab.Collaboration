@@ -71,15 +71,14 @@ namespace FMSoftlab.Collaboration.Mail.SendGrid
                     HtmlToText htt = new HtmlToText();
                     mail.PlainTextContent = htt.ConvertHtml(sendMailAttributes.Body);
                 }
+                mail.From = new EmailAddress(sendMailAttributes.FromAddress, sendMailAttributes.FromDisplayName);
+                _log?.LogDebug($"from address:{mail.From.Email}, display name:{mail.From.Name}");
                 if (!string.IsNullOrWhiteSpace(sendMailAttributes.ReplyToAddress))
                 {
                     _log?.LogDebug($"replyto address:{sendMailAttributes.ReplyToAddress}, display name:{sendMailAttributes.ReplyToDisplayName}");
                     EmailAddress replytoemail = new EmailAddress(sendMailAttributes.ReplyToAddress, sendMailAttributes.ReplyToDisplayName);
                     mail.SetReplyTo(replytoemail);
                 }
-                EmailAddress from = new EmailAddress(sendMailAttributes.FromAddress, sendMailAttributes.FromDisplayName);
-                mail.From = from;
-                _log?.LogDebug($"from address:{mail.From.Email}, display name:{mail.From.Name}");
                 if (sendMailAttributes.CcAddresses.Count()>0)
                 {
                     foreach (var ccAd in sendMailAttributes.CcAddresses)
@@ -124,7 +123,7 @@ namespace FMSoftlab.Collaboration.Mail.SendGrid
                 {
                     messageId=messageIdValues.FirstOrDefault();
                 }
-                string bodyres = response.Body.ReadAsStringAsync().Result;
+                string bodyres = await response.Body.ReadAsStringAsync();
                 _log?.LogError($"TenantID:{sendMailAttributes.TenantId}, SendGrid StatusCode:{response.StatusCode}, X-Message-Id:{messageId}{Environment.NewLine}response.Headers:{response.Headers}{Environment.NewLine}response.Body:{bodyres}");
                 return SendMailResult.SuccessWithId(messageId);
             }
